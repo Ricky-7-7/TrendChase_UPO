@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendChase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/comuni.css" />
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid mx-1">
+            <a class="navbar-brand" href="/">
+                <img src="/logo.png" alt="TrendChase Logo" height="50">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#chi-siamo">Chi Siamo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/scarpe">Scarpe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/abbigliamento">Abbigliamento</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <% if (typeof isAuth !=='undefined' && isAuth) { %>
+                        <% if (typeof user !=='undefined' && user && user.tipo==='admin' ) { %>
+                            <a href="/admin/dashboard" class="btn btn-outline-light me-2">Dashboard</a>
+                            <% } else { %>
+                                <a href="/user/dashboard" class="btn btn-outline-light me-2">Carrello</a>
+                                <% } %>
+                                    <a href="/authentication/logout" class="btn btn-light text-purple">Logout</a>
+                                    <% } else { %>
+                                        <a href="/authentication/login" class="btn btn-outline-light me-2">Accedi</a>
+                                        <a href="/authentication/register"
+                                            class="btn btn-light text-purple">Registrati</a>
+                                        <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main>
+        <section class="container-fluid bg-light-costum py-5 mt-5" id="Scarpe">
+            <div class="row">
+                <div class="col-12 text-center mb-4">
+                    <h2 class="fw-bold text-purple">Scarpe Trendy</h2>
+                    <p class="lead">Scopri le ultime tendenze nel mondo delle scarpe</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <% if (scarpe && scarpe.length> 0) { %>
+                    <% scarpe.forEach(scarpa=> { %>
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <a href="/prodotto/<%= scarpa.id %>" class="text-decoration-none">
+                                    <img src="/assets/<%= scarpa.immagine %>" class="card-img-top"
+                                        alt="<%= scarpa.nome %>">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-dark">
+                                            <%= scarpa.nome %>
+                                        </h5>
+                                        <p class="card-text text-muted">
+                                            <%= scarpa.marca %>
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold text-purple">€<%= scarpa.prezzo.toFixed(2) %></span>
+                                            <span class="btn btn-sm btn-light-costum">Visualizza</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <% }); %>
+                            <% } else { %>
+                                <div class="col-12 text-center">
+                                    <p>Nessun prodotto disponibile al momento.</p>
+                                </div>
+                                <% } %>
+            </div>
+
+            <div class="text-center mt-4 mb-2">
+                <a href="/scarpe" class="btn btn-light text-purple">Scopri tutte le scarpe</a>
+            </div>
+        </section>
+
+        <section class="container-fluid bg-light-costum1 pt-4 pb-5 mt-4" id="Abbigliamento">
+            <div class="row">
+                <div class="col-12 text-center mb-4">
+                    <h2 class="fw-bold text-purple">Abbigliamento Trendy</h2>
+                    <p class="lead">Esplora la nostra collezione di abbigliamento con collaborazione ed edizioni
+                        limitate</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <% if (abbigliamento && abbigliamento.length> 0) { %>
+                    <% abbigliamento.forEach(item=> { %>
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <a href="/prodotto/<%= item.id %>" class="text-decoration-none">
+                                    <img src="/assets/<%= item.immagine %>" class="card-img-top" alt="<%= item.nome %>">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-dark">
+                                            <%= item.nome %>
+                                        </h5>
+                                        <p class="card-text text-muted">
+                                            <%= item.marca %>
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold text-purple">€<%= item.prezzo.toFixed(2) %></span>
+                                            <span class="btn btn-sm btn-light-costum">Visualizza</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <% }); %>
+                            <% } else { %>
+                                <div class="col-12 text-center">
+                                    <p>Nessun prodotto disponibile al momento.</p>
+                                </div>
+                                <% } %>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="/abbigliamento" class="btn btn-light text-purple">Scopri tutto l'abbigliamento</a>
+            </div>
+        </section>
+    </main>
+    <footer class="container-fluid bg-light-costum2 pt-5 mt-4" id="chi-siamo">
+        <div class="row">
+            <div class="col-12 text-center mb-4">
+                <h2 class="fw-bold text-purple">Chi Siamo?</h2>
+                <p class="lead">Scopri la nostra storia e come contattarci</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="bg-purple text-white">
+                        <h4 class="mb-0">La Nostra Storia</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">TrendChase è nato nel 2020 dalla passione per la moda e le sneakers. Il
+                            nostro obiettivo è offrire prodotti esclusivi e di alta qualità, selezionati con cura tra i
+                            migliori brand internazionali.</p>
+                        <p class="card-text">Crediamo nella moda come forma di espressione personale e lavoriamo ogni
+                            giorno per portare ai nostri clienti le ultime tendenze.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="bg-purple text-white">
+                        <h4 class="mb-0">Contattaci</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Indirizzo:</strong> Via della Moda 123, Milano</p>
+                        <p><strong>Telefono:</strong> +39 02 1234567</p>
+                        <p><strong>Email:</strong> info@trendchase.it</p>
+                        <p><strong>Orari:</strong> Lun-Ven: 9:00-18:00, Sab: 10:00-16:00</p>
+
+                        <div class="mt-4 text-center">
+                            <a href="https://www.facebook.com/?locale=it_IT" target="_blank"
+                                class="me-3 text-decoration-none">
+                                <i class="bi bi-facebook text-dark fs-4"></i>
+                            </a>
+                            <a href="https://www.instagram.com/" target="_blank" class="me-3 text-decoration-none">
+                                <i class="bi bi-instagram text-dark fs-4"></i>
+                            </a>
+                            <a href="https://x.com/" target="_blank" class="text-decoration-none">
+                                <i class="bi bi-twitter-x text-dark fs-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <p class="text-white-50">© 2023 TrendChase. Tutti i diritti riservati.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

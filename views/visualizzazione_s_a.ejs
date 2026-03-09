@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendChase - <%= prodotto.nome %>
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/comuni.css" />
+</head>
+
+<body <% if (typeof flashMessage !== 'undefined' && flashMessage) { %>data-flash-message='<%- JSON.stringify(flashMessage) %>'<% } %>>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid mx-1">
+            <a class="navbar-brand" href="/">
+                <img src="/logo.png" alt="TrendChase logo" height="50">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#chi-siamo">Chi Siamo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/scarpe">Scarpe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/abbigliamento">Abbigliamento</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <% if (typeof isAuth !=='undefined' && isAuth) { %>
+                        <% if (typeof user !=='undefined' && user && user.tipo==='admin' ) { %>
+                            <a href="/admin/dashboard" class="btn btn-outline-light me-2">Dashboard</a>
+                            <% } else { %>
+                                <a href="/user/dashboard" class="btn btn-outline-light me-2">Carrello</a>
+                                <% } %>
+                                    <a href="/authentication/logout" class="btn btn-light text-purple">Logout</a>
+                                    <% } else { %>
+                                        <a href="/authentication/login" class="btn btn-outline-light me-2">Accedi</a>
+                                        <a href="/authentication/register"
+                                            class="btn btn-light text-purple">Registrati</a>
+                                        <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="bg-light-costum3 pt-5 mt-5 pb-4">
+        <div class="container">
+            <div class="card shadow-sm">
+                <div class="row g-0">
+                    <div class="col-md-6">
+                        <img src="/assets/<%= prodotto.immagine %>" class="img-fluid rounded-start"
+                            alt="<%= prodotto.nome %>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card-body p-4">
+                            <h2 class="card-title pb-3 pt-3">
+                                <%= prodotto.nome %>
+                            </h2>
+                            <p class="card-text pb-3">
+                                <%= prodotto.marca %>
+                            </p>
+                            <% if (prodotto.tipologia==='scarpe' ) { %>
+                                <p class="card-text text-muted pb-3">
+                                    Le <%= prodotto.nome %>
+                                        <%= prodotto.marca %> sono un'ottima scelta per chi cerca stile e comfort.
+                                            Disponibili in diverse taglie.
+                                </p>
+                                <% } else { %>
+                                    <p class="card-text text-muted pb-3">
+                                        Questo capo d'abbigliamento <%= prodotto.marca %> è un must-have per il tuo
+                                            guardaroba.
+                                            Disponibile in diverse taglie.
+                                    </p>
+                                    <% } %>
+                                        <h3 class="text-purple fw-bold pb-3">€<%= prodotto.prezzo.toFixed(2) %>
+                                        </h3>
+
+                                        <% if (isAuth && !user?.tipo?.includes('admin')) { %>
+    <form action="/user/carrello/aggiungi" method="POST" onsubmit="return validateForm()">
+        <input type="hidden" name="id_prodotto" value="<%= prodotto.id %>">
+        <input type="hidden" name="returnUrl" value="/prodotto/<%= prodotto.id %>">
+                                                
+        <div class="pb-3">
+            <label class="form-label fw-bold pb-3">Taglie Disponibili</label>
+            <div class="d-flex flex-wrap gap-2">
+                <% 
+                let disponibile = false;
+                if (prodotto.taglie) {
+                    Object.entries(prodotto.taglie).forEach(([taglia, info]) => {
+                        if (info.quantita > 0) {
+                            disponibile = true;
+                %>
+                    <input type="radio" class="btn-check" name="id_taglia_prodotto" 
+                        id="taglia<%= info.id %>" value="<%= info.id %>" 
+                        data-quantita="<%= info.quantita %>"
+                        required>
+                    <label class="btn btn-light-costum1" for="taglia<%= info.id %>">
+                        <%= taglia %>
+                    </label>
+                <% 
+                        }
+                    });
+                }
+                if (!disponibile) { 
+                %>
+                    <div class="alert alert-warning w-100 mb-0">
+                        Nessuna taglia disponibile al momento
+                    </div>
+                <% } %>
+            </div>
+            <div id="taglie-error" class="text-danger mt-2" style="display: none;">
+                Seleziona una taglia prima di aggiungere al carrello
+            </div>
+        </div>
+                                                
+        <div class="mb-3">
+            <label class="form-label fw-bold">Quantità</label>
+            <select class="form-select" name="quantita" id="quantitaSelect" disabled>
+                <option value="">Seleziona prima una taglia</option>
+            </select>
+        </div>
+
+        <div class="d-flex justify-content-center pt-3">
+            <button type="submit" class="btn btn-light-costum w-75" <%= disponibile ? '' : 'disabled' %>>
+                Aggiungi al Carrello
+            </button>
+        </div>
+    </form>
+
+    <script>
+    function validateForm() {
+        const tagliaSelezionata = document.querySelector('input[name="id_taglia_prodotto"]:checked');
+        if (!tagliaSelezionata) {
+            document.getElementById('taglie-error').style.display = 'block';
+            return false;
+        }
+        return true;
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        const taglie = document.querySelectorAll('input[name="id_taglia_prodotto"]');
+        const quantitaSelect = document.getElementById('quantitaSelect');
+        
+        taglie.forEach(taglia => {
+            taglia.addEventListener('change', function() {
+                const quantitaDisponibile = parseInt(this.getAttribute('data-quantita')) || 0;
+                
+                quantitaSelect.innerHTML = '';
+                quantitaSelect.disabled = false;
+                
+                for (let i = 1; i <= Math.min(10, quantitaDisponibile); i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+                    quantitaSelect.appendChild(option);
+                }
+            });
+        });
+    });
+    </script>
+                                        <% } else if (!isAuth) { %>
+                                            <div class="alert alert-info text-center">
+                                                <p>Accedi per aggiungere questo prodotto al carrello</p>
+                                                <a href="/authentication/login" class="btn btn-light-costum mt-2">Accedi</a>
+                                            </div>
+                                        <% } else { %>
+                                            <div class="alert alert-info text-center">
+                                                <p>In qualità di amministratore, puoi gestire questo prodotto dal pannello di controllo</p>
+                                                <a href="/admin/dashboard/prodotti" class="btn btn-light-costum mt-2">Dashboard Prodotti</a>
+                                            </div>
+                                        <% } %>
+
+                                                                <div class="mt-4">
+                                                                    <% if (prodotto.tipologia==='scarpe' ) { %>
+                                                                        <a href="/scarpe" class="btn btn-outline-secondary mt-3">
+                                                                            <i class="bi bi-arrow-left me-2"></i>Torna alle scarpe
+                                                                        </a>
+                                                                        <% } else { %>
+                                                                            <a href="/abbigliamento" class="btn btn-outline-secondary mt-3">
+                                                                                <i class="bi bi-arrow-left me-2"></i>Torna all'abbigliamento
+                                                                            </a>
+                                                                            <% } %>
+                                                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container-fluid bg-light-costum2 pt-3">
+        <div class="row text-center">
+            <div class="col-12">
+                <p><strong>Indirizzo:</strong> Via della Moda 123, Milano</p>
+                <p><strong>Telefono:</strong> +39 02 1234567</p>
+                <p><strong>Email:</strong> info@trendchase.it</p>
+                <p><strong>Orari:</strong> Lun-Ven: 9:00-18:00, Sab: 10:00-16:00</p>
+            </div>
+        </div>
+
+        <div class="row text-center mt-3">
+            <div class="col-12">
+                <a href="https://www.facebook.com/?locale=it_IT" target="_blank" class="me-3 text-decoration-none">
+                    <i class="bi bi-facebook text-dark fs-4"></i>
+                </a>
+                <a href="https://www.instagram.com/" target="_blank" class="me-3 text-decoration-none">
+                    <i class="bi bi-instagram text-dark fs-4"></i>
+                </a>
+                <a href="https://x.com/" target="_blank" class="text-decoration-none">
+                    <i class="bi bi-twitter-x text-dark fs-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12 text-center">
+                <p class="text-white-50">© 2023 TrendChase. Tutti i diritti riservati.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    </div>
+
+    <script src="/js/toast.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

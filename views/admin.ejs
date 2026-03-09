@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendChase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/comuni.css" />
+</head>
+
+<body <% if (typeof flashMessage !== 'undefined' && flashMessage) { %>data-flash-message='<%- JSON.stringify(flashMessage) %>'<% } %>>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid mx-1">
+            <a class="navbar-brand" href="/">
+                <img src="/logo.png" alt="TrendChase Logo" height="50">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#chi-siamo">Chi Siamo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/scarpe">Scarpe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/abbigliamento">Abbigliamento</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="/authentication/logout" class="btn btn-outline-light me-2">
+                        <i class="bi bi-box-arrow-right">
+                        </i>Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container-fluid py-5 mt-5">
+        <div class="row">
+            <div class="col-md-3 col-lg-2">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header text-white" style="background-color:  #c77dff">
+                        <h5 class="mb-0">Account Admin</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="/admin/dashboard/prodotti"
+                            class="list-group-item list-group-item-action <%= activeSection === 'prodotti' ? 'active' : '' %>">
+                            <i class="bi bi-box-seam me-2"></i> Gestione Prodotti
+                        </a>
+                        <a href="/admin/dashboard/ordini"
+                            class="list-group-item list-group-item-action <%= activeSection === 'ordini' ? 'active' : '' %>">
+                            <i class="bi bi-cart-check me-2"></i> Visualizza Ordini
+                        </a>
+                        <a href="/admin/dashboard/profilo"
+                            class="list-group-item list-group-item-action <%= activeSection === 'profilo' ? 'active' : '' %>">
+                            <i class="bi bi-person-circle me-2"></i> Profilo Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10">
+                <div class="card shadow-sm">
+                    <div class="card-header text-white" style="background-color: #c77dff">
+                        <h4 class="mb-0">
+                            <%= title %>
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <% if (activeSection==='prodotti') { %>
+                            <div class="d-flex justify-content-between mb-4">
+                                <h5>Elenco Prodotti</h5>
+                                <button type="button" class="btn btn-light-costum" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                                    <i class="bi bi-plus-circle me-1"></i> Aggiungi Prodotto
+                                </button>
+                            </div>
+                            
+                            <% if (typeof error !== 'undefined') { %>
+                                <div class="alert alert-danger"><%= error %></div>
+                            <% } %>
+                            
+                            <form action="/admin/dashboard/prodotti/cerca" method="GET" class="mb-4">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="Cerca prodotto per nome o marca" 
+                                        name="q" value="<%= typeof query !== 'undefined' ? query : '' %>">
+                                    <button class="btn btn-light-costum" type="submit">Cerca</button>
+                                </div>
+                            </form>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Immagine</th>
+                                            <th>Nome</th>
+                                            <th>Marca</th>
+                                            <th>Prezzo</th>
+                                            <th>Tipologia</th>
+                                            <th>Taglie Disponibili</th>
+                                            <th>Azioni</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (prodotti && prodotti.length > 0) { %>
+                                            <% prodotti.forEach(prodotto => { %>
+                                                <tr>
+                                                    <td><%= prodotto.id %></td>
+                                                    <td>
+                                                        <img src="/assets/<%= prodotto.immagine %>" alt="<%= prodotto.nome %>" 
+                                                             class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                                    </td>
+                                                    <td><%= prodotto.nome %></td>
+                                                    <td><%= prodotto.marca %></td>
+                                                    <td>€<%= prodotto.prezzo.toFixed(2) %></td>
+                                                    <td><%= prodotto.tipologia %></td>
+                                                    <td>
+                                                        <% if (prodotto.taglie) { %>
+                                                            <% Object.entries(prodotto.taglie).forEach(([taglia, info]) => { %>
+                                                                <span class="badge rounded-pill <%= info.quantita > 0 ? 'bg-success' : 'bg-danger' %>">
+                                                                    <%= taglia %>: <%= info.quantita %>
+                                                                </span>
+                                                            <% }); %>
+                                                        <% } else { %>
+                                                            <span class="badge bg-warning">Nessuna taglia</span>
+                                                        <% } %>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex gap-2">
+                                                            <button class="btn btn-sm btn-outline-primary edit-product-btn" 
+                                                                    data-bs-toggle="modal" 
+                                                                    data-bs-target="#editProductModal"
+                                                                    data-id="<%= prodotto.id %>"
+                                                                    data-nome="<%= prodotto.nome %>"
+                                                                    data-marca="<%= prodotto.marca %>"
+                                                                    data-prezzo="<%= prodotto.prezzo %>"
+                                                                    data-tipologia="<%= prodotto.tipologia %>"
+                                                                    data-immagine="<%= prodotto.immagine %>">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </button>
+                                                            <button type="button" class="btn btn-sm btn-outline-danger delete-product-btn"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#deleteProductModal"
+                                                                    data-id="<%= prodotto.id %>"
+                                                                    data-nome="<%= prodotto.nome %>">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                            <button type="button" class="btn btn-sm btn-outline-info"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#manageSizesModal"
+                                                                    data-id="<%= prodotto.id %>"
+                                                                    data-nome="<%= prodotto.nome %>"
+                                                                    data-taglie='<%= JSON.stringify(prodotto.taglie) %>'>
+                                                                <i class="bi bi-arrows-expand"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="8" class="text-center">Nessun prodotto disponibile</td>
+                                            </tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else if (activeSection==='ordini') { %>
+                            <h5>Ordini Recenti</h5>
+                            
+                            <% if (typeof error !== 'undefined') { %>
+                                <div class="alert alert-danger"><%= error %></div>
+                            <% } %>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Cliente</th>
+                                            <th>Email</th>
+                                            <th>Data</th>
+                                            <th>Totale</th>
+                                            <th>Azioni</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (ordini && ordini.length > 0) { %>
+                                            <% ordini.forEach(ordine => { %>
+                                                <tr>
+                                                    <td>#<%= ordine.id %></td>
+                                                    <td><%= ordine.nome %></td>
+                                                    <td><%= ordine.email %></td>
+                                                    <td><%= new Date(ordine.data_ordine).toLocaleDateString('it-IT') %></td>
+                                                    <td>€<%= ordine.totale.toFixed(2) %></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-light-costum btn-dettagli-ordine" 
+                                                                data-ordine-id="<%= ordine.id %>">
+                                                            <i class="bi bi-eye"></i> Dettagli
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="6" class="text-center">Nessun ordine disponibile</td>
+                                            </tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        <% } else if (activeSection==='profilo' ) { %>
+                            <h5>Informazioni Admin</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Nome:</strong>
+                                        <%= user.nome %>
+                                    </p>
+                                    <p><strong>Email:</strong>
+                                        <%= user.email %>
+                                    </p>
+                                    <p><strong>Ruolo:</strong> Administrator</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-light-costum me-2" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                Modifica Profilo
+                            </button>
+                            <button class="btn btn-light-costum" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                Cambia Password
+                            </button>
+
+                        <% } else { %>
+                            <p>Seleziona una delle opzioni nel menu laterale per gestire il tuo negozio.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container-fluid bg-light-costum2 pt-3">
+        <div class="row text-center">
+            <div class="col-12">
+                <p><strong>Indirizzo:</strong> Via della Moda 123, Milano</p>
+                <p><strong>Telefono:</strong> +39 02 1234567</p>
+                <p><strong>Email:</strong> info@trendchase.it</p>
+                <p><strong>Orari:</strong> Lun-Ven: 9:00-18:00, Sab: 10:00-16:00</p>
+            </div>
+        </div>
+
+        <div class="row text-center mt-3">
+            <div class="col-12">
+                <a href="https://www.facebook.com/?locale=it_IT" target="_blank" class="me-3 text-decoration-none">
+                    <i class="bi bi-facebook text-dark fs-4"></i>
+                </a>
+                <a href="https://www.instagram.com/" target="_blank" class="me-3 text-decoration-none">
+                    <i class="bi bi-instagram text-dark fs-4"></i>
+                </a>
+                <a href="https://x.com/" target="_blank" class="text-decoration-none">
+                    <i class="bi bi-twitter-x text-dark fs-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12 text-center">
+                <p class="text-white-50">© 2023 TrendChase. Tutti i diritti riservati.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #c77dff; color: white;">
+                    <h5 class="modal-title" id="addProductModalLabel">Aggiungi Nuovo Prodotto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProductForm" action="/admin/dashboard/prodotti/aggiungi" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome Prodotto</label>
+                            <input type="text" class="form-control" id="nome" name="nome" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="marca" class="form-label">Marca</label>
+                            <input type="text" class="form-control" id="marca" name="marca" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="tipologia" class="form-label">Tipologia</label>
+                            <select class="form-select" id="tipologia" name="tipologia" required>
+                                <option value="" selected disabled>Seleziona tipologia</option>
+                                <option value="scarpe">Scarpe</option>
+                                <option value="abbigliamento">Abbigliamento</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="prezzo" class="form-label">Prezzo (€)</label>
+                            <input type="number" step="0.01" class="form-control" id="prezzo" name="prezzo" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taglia" class="form-label">Taglia</label>
+                            <input type="text" class="form-control" id="taglia" name="taglia" required>
+                            <small class="form-text text-muted">
+                                Per scarpe inserire il numero (es. 42). Per abbigliamento usare S, M, L, XL, ecc.
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="quantita" class="form-label">Quantità</label>
+                            <input type="number" class="form-control" id="quantita" name="quantita" required min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="immagine" class="form-label">Immagine</label>
+                            <input type="file" class="form-control" id="immagine" name="immagine" accept="image/*" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" form="addProductForm" class="btn btn-light-costum">Salva Prodotto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #c77dff; color: white;">
+                    <h5 class="modal-title" id="editProductModalLabel">Modifica Prodotto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProductForm" method="POST" enctype="multipart/form-data">
+                        <div class="row mb-4">
+                            <div class="col-md-3 text-center">
+                                <img id="currentProductImage" src="" alt="Immagine Prodotto" class="img-fluid rounded border">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-nome" class="form-label">Nome Prodotto</label>
+                            <input type="text" class="form-control" id="edit-nome" name="nome" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-marca" class="form-label">Marca</label>
+                            <input type="text" class="form-control" id="edit-marca" name="marca" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit-tipologia" class="form-label">Tipologia</label>
+                            <select class="form-select" id="edit-tipologia" name="tipologia" required>
+                                <option value="scarpe">Scarpe</option>
+                                <option value="abbigliamento">Abbigliamento</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-prezzo" class="form-label">Prezzo (€)</label>
+                            <input type="number" step="0.01" class="form-control" id="edit-prezzo" name="prezzo" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-taglia" class="form-label">Taglia</label>
+                            <input type="text" class="form-control" id="edit-taglia" name="taglia" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-quantita" class="form-label">Quantità</label>
+                            <input type="number" class="form-control" id="edit-quantita" name="quantita" required min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit-immagine" class="form-label">Nuova Immagine (lascia vuoto per mantenere quella attuale)</label>
+                            <input type="file" class="form-control" id="edit-immagine" name="immagine" accept="image/*">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" form="editProductForm" class="btn btn-light-costum">Salva Modifiche</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteProductModal" tabindex="-1" aria-labelledby="deleteProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background-color: #c77dff;">
+                    <h5 class="modal-title" id="deleteProductModalLabel">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Elimina Prodotto
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="bi bi-trash3 display-4 text-purple mb-3"></i>
+                    <h6>Vuoi eliminare <strong id="deleteProductName"></strong>?</h6>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <form id="deleteProductForm" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-light-costum">
+                            <i class="bi bi-trash3 me-1"></i>Elimina
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #c77dff; color: white;">
+                    <h5 class="modal-title" id="editProfileModalLabel">Modifica Profilo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm" action="/admin/dashboard/profilo/aggiorna" method="POST">
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input type="text" class="form-control" id="nome-profilo" name="nome" value="<%= user.nome %>" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email-profilo" name="email" value="<%= user.email %>" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" form="editProfileForm" class="btn btn-light-costum">Salva Modifiche</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #c77dff; color: white;">
+                    <h5 class="modal-title" id="changePasswordModalLabel">Cambia Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="changePasswordForm" action="/admin/dashboard/profilo/password" method="POST">
+                        <div class="mb-3">
+                            <label for="current-password" class="form-label">Password Attuale</label>
+                            <input type="password" class="form-control" id="current-password" name="current_password" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new-password" class="form-label">Nuova Password</label>
+                            <input type="password" class="form-control" id="new-password" name="new_password" required minlength="8">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm-password" class="form-label">Conferma Nuova Password</label>
+                            <input type="password" class="form-control" id="confirm-password" name="confirm_password" required minlength="8">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" form="changePasswordForm" class="btn btn-light-costum">Cambia Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dettagliOrdineModal" tabindex="-1" aria-labelledby="dettagliOrdineModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background-color: #c77dff;">
+                    <h5 class="modal-title" id="dettagliOrdineModalLabel">Dettaglio Ordine #<span id="ordineId"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="orderLoadingSpinner" class="text-center py-5">
+                        <div class="spinner-border text-purple" role="status">
+                            <span class="visually-hidden">Caricamento...</span>
+                        </div>
+                        <p class="mt-2">Caricamento dettagli ordine...</p>
+                    </div>
+
+                    <div id="orderDetails" style="display: none;">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>Informazioni Ordine</h5>
+                                <p><strong>Data:</strong> <span id="ordineData"></span></p>
+                                <p><strong>Totale:</strong> €<span id="ordineTotale"></span></p>
+                                <p>
+                                    <strong>Stato:</strong> 
+                                    <span class="badge bg-success">Completato</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3">Articoli Acquistati</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Prodotto</th>
+                                        <th>Taglia</th>
+                                        <th>Quantità</th>
+                                        <th>Prezzo</th>
+                                        <th>Subtotale</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orderItemsList">
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold">Totale:</td>
+                                        <td class="fw-bold text-purple">€<span id="ordineTotaleFooter"></span></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="orderError" class="alert alert-danger" style="display: none;">
+                        Si è verificato un errore nel caricamento dei dettagli dell'ordine.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="manageSizesModal" tabindex="-1" aria-labelledby="manageSizesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #c77dff; color: white;">
+                    <h5 class="modal-title" id="manageSizesModalLabel">Gestione Taglie - <span id="productNameSizes"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="sizesContainer" class="mb-4">
+                        <h6>Taglie Esistenti</h6>
+                        <div id="existingSizes" class="d-flex flex-wrap gap-2 mb-3">
+                        </div>
+                    </div>
+                    
+                    <form id="addSizeForm" action="/admin/dashboard/prodotti/aggiungi-taglia" method="POST">
+                        <input type="hidden" name="id_prodotto" id="productIdSize">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nuova-taglia" class="form-label">Nuova Taglia</label>
+                                    <input type="text" class="form-control" id="nuova-taglia" name="taglia" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nuova-quantita" class="form-label">Quantità</label>
+                                    <input type="number" class="form-control" id="nuova-quantita" name="quantita" required min="0">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+                    <button type="submit" form="addSizeForm" class="btn btn-light-costum">Aggiungi Taglia</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+        
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const editProductModal = document.getElementById('editProductModal');
+            if (editProductModal) {
+                editProductModal.addEventListener('show.bs.modal', function(event) {
+                    const button = event.relatedTarget;
+                    const productId = button.getAttribute('data-id');
+                    const nome = button.getAttribute('data-nome');
+                    const marca = button.getAttribute('data-marca');
+                    const prezzo = button.getAttribute('data-prezzo');
+                    const taglia = button.getAttribute('data-taglia');
+                    const quantita = button.getAttribute('data-quantita');
+                    const immagine = button.getAttribute('data-immagine');
+                    const tipologia = button.getAttribute('data-tipologia');
+                    
+                    document.getElementById('editProductForm').action = `/admin/dashboard/prodotti/modifica/${productId}`;
+                    
+                    document.getElementById('edit-nome').value = nome;
+                    document.getElementById('edit-marca').value = marca;
+                    document.getElementById('edit-prezzo').value = prezzo;
+                    document.getElementById('edit-taglia').value = taglia;
+                    document.getElementById('edit-quantita').value = quantita;
+                    document.getElementById('edit-tipologia').value = tipologia;
+                    
+                    document.getElementById('currentProductImage').src = `/assets/${immagine}`;
+                });
+            }
+            
+            const deleteProductModal = document.getElementById('deleteProductModal');
+            if (deleteProductModal) {
+                deleteProductModal.addEventListener('show.bs.modal', function(event) {
+                    const button = event.relatedTarget;
+                    const productId = button.getAttribute('data-id');
+                    const productName = button.getAttribute('data-nome');
+                    
+                    document.getElementById('deleteProductForm').action = `/admin/dashboard/prodotti/elimina/${productId}`;
+                    
+                    document.getElementById('deleteProductName').textContent = productName;
+                });
+            }
+            
+            
+            const manageSizesModal = document.getElementById('manageSizesModal');
+            if (manageSizesModal) {
+                manageSizesModal.addEventListener('show.bs.modal', function(event) {
+                    const button = event.relatedTarget;
+                    const productId = button.getAttribute('data-id');
+                    const productName = button.getAttribute('data-nome');
+                    const taglie = JSON.parse(button.getAttribute('data-taglie'));
+                    
+                    document.getElementById('productIdSize').value = productId;
+                    document.getElementById('productNameSizes').textContent = productName;
+                    
+                    const existingSizesDiv = document.getElementById('existingSizes');
+                    existingSizesDiv.innerHTML = '';
+                    
+                    if (taglie && Object.keys(taglie).length > 0) {
+                        Object.entries(taglie).forEach(([taglia, info]) => {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge rounded-pill me-2';
+                            badge.textContent = `${taglia}: ${info.quantita}`;
+                            
+                            if (info.quantita > 0) {
+                                badge.classList.add('bg-success');
+                            } else {
+                                badge.classList.add('bg-danger');
+                            }
+                            
+                            existingSizesDiv.appendChild(badge);
+                        });
+                    } else {
+                        existingSizesDiv.innerHTML = '<span class="badge bg-warning">Nessuna taglia disponibile</span>';
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const detailButtons = document.querySelectorAll('.btn-dettagli-ordine');
+            const modal = new bootstrap.Modal(document.getElementById('dettagliOrdineModal'));
+            
+            detailButtons.forEach(button => {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    const orderId = this.getAttribute('data-ordine-id');
+                    caricaDettagliOrdine(orderId);
+                    modal.show();
+                });
+            });
+            
+            function caricaDettagliOrdine(orderId) {
+                document.getElementById('ordineId').textContent = orderId;
+                
+                document.getElementById('orderLoadingSpinner').style.display = 'block';
+                document.getElementById('orderDetails').style.display = 'none';
+                document.getElementById('orderError').style.display = 'none';
+                
+                fetch(`/admin/api/orders/${orderId}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Errore nella richiesta');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        document.getElementById('orderLoadingSpinner').style.display = 'none';
+                        document.getElementById('orderDetails').style.display = 'block';
+                        
+                        document.getElementById('ordineData').textContent = new Date(data.data_ordine).toLocaleDateString('it-IT');
+                        document.getElementById('ordineTotale').textContent = data.totale.toFixed(2);
+                        document.getElementById('ordineTotaleFooter').textContent = data.totale.toFixed(2);
+                        
+                        const itemsList = document.getElementById('orderItemsList');
+                        itemsList.innerHTML = '';
+                        
+                        data.prodotti.forEach(prodotto => {
+                            const row = document.createElement('tr');
+                            const subtotale = (prodotto.prezzo * prodotto.quantita).toFixed(2);
+                            
+                            row.innerHTML = `
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="/assets/${prodotto.immagine}" alt="${prodotto.nome}" 
+                                            class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <div>${prodotto.nome}</div>
+                                            <small class="text-muted">${prodotto.marca}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${prodotto.taglia}</td>
+                                <td>${prodotto.quantita}</td>
+                                <td>€${prodotto.prezzo.toFixed(2)}</td>
+                                <td>€${subtotale}</td>
+                            `;
+                            
+                            itemsList.appendChild(row);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Errore:', error);
+                        document.getElementById('orderLoadingSpinner').style.display = 'none';
+                        document.getElementById('orderError').style.display = 'block';
+                    });
+            }
+        });
+    </script>
+    
+    <script src="/js/toast.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const manageSizesModal = document.getElementById('manageSizesModal');
+        if (manageSizesModal) {
+            manageSizesModal.addEventListener('show.bs.modal', function(event) {
+                const button = event.relatedTarget;
+                const productId = button.getAttribute('data-id');
+                const productName = button.getAttribute('data-nome');
+                
+                document.getElementById('productNameSizes').textContent = productName;
+                document.getElementById('productIdSize').value = productId;
+                fetch(`/admin/api/products/${productId}/sizes`)
+                    .then(response => response.json())
+                    .then(sizes => {
+                        const container = document.getElementById('existingSizes');
+                        container.innerHTML = '';
+                        
+                        if (sizes && sizes.length > 0) {
+                            sizes.forEach(size => {
+                                const sizeEl = document.createElement('div');
+                                sizeEl.className = 'card p-2 d-flex flex-row align-items-center';
+                                sizeEl.innerHTML = `
+                                    <span class="me-2 fw-bold">${size.taglia}: </span>
+                                    <span class="me-3">${size.quantita} pezzi</span>
+                                    <form action="/admin/dashboard/prodotti/rimuovi-taglia/${size.id}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                `;
+                                container.appendChild(sizeEl);
+                            });
+                        } else {
+                            container.innerHTML = '<div class="alert alert-info w-100">Nessuna taglia disponibile</div>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Errore nel caricamento delle taglie:', error);
+                        document.getElementById('existingSizes').innerHTML = 
+                            '<div class="alert alert-danger w-100">Errore nel caricamento delle taglie</div>';
+                    });
+            });
+        }
+    });
+    </script>
+</body>
+
+</html>

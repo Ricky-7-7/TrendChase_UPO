@@ -1,0 +1,108 @@
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+main{
+    flex: 1 0 auto;
+}
+.navbar {
+    background-color: #7b2cbf;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.text-purple {
+    color: #5a189a !important;
+}
+
+.btn-light {
+    background-color: white !important;
+    color: #7b2cbf !important;
+    border-color: #7b2cbf !important;
+    transition: transform 0.2s ease-in-out !important;
+}
+
+.btn-light:hover {
+    transform: scale(1.1) !important;
+}
+
+.btn-outline-light {
+    color: white !important;
+    background-color: transparent !important;
+    border-color: white !important;
+    transition: transform 0.2s ease-in-out !important;
+}
+
+.btn-outline-light:hover {
+    transform: scale(1.1) !important;
+}
+
+.bg-light-costum {
+    background-color: #e0aaff;
+}
+
+.bg-light-costum1 {
+    background-color: #c77dff;
+}
+
+.bg-light-costum2 {
+    background-color: #9d4edd;
+}
+.bg-light-costum3 {
+    background-color: #10002b;
+}
+.btn-light-costum {
+    background-color: #7b2cbf;
+    color: white;
+    border-color: #7b2cbf;
+    transition: transform 0.2s ease-in-out;
+}
+
+.btn-light-costum:hover {
+    transform: scale(1.1);
+    background-color: #7b2cbf;
+    color: white;
+}
+
+.btn-light-costum:active {
+    background-color: #7b2cbf !important;
+    color: white !important ;
+}
+.btn-light-costum1 {
+    background-color: white !important;
+    color: #7b2cbf !important;
+    border-color: #7b2cbf !important;
+    transition: transform 0.2s ease-in-out !important;
+}
+.btn-light-costum1:hover{
+    transform: scale(1.1) !important;
+    background-color: #7b2cbf !important;
+    color: white !important;
+}
+.btn-check:checked + .btn-light-costum1 {
+    background-color: #7b2cbf !important;
+    color: white !important;
+    border-color: #7b2cbf !important;
+}
+
+input:focus {
+    outline: 2px solid #7b2cbf !important;
+    box-shadow: 0 0 5px #7b2cbf !important;
+    border-color: #7b2cbf !important;
+}
+.card-link{
+    text-decoration: none;
+}
+.card-header{
+    border-bottom: none !important;
+}
+.active{
+    background-color:  #7b2cbf !important;
+    border-color:  #7b2cbf !important;
+}

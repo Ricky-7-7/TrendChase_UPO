@@ -1,0 +1,53 @@
+CREATE TABLE utente(
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+nome TEXT NOT NULL,
+email TEXT NOT NULL UNIQUE,
+password TEXT NOT NULL,
+tipo TEXT NOT NULL CHECK(tipo in ("admin","utente"))
+);
+
+CREATE TABLE "prodotti" (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    marca TEXT NOT NULL,
+    prezzo REAL NOT NULL,
+    tipologia TEXT NOT NULL CHECK(tipologia in ("scarpe","abbigliamento")),
+    immagine TEXT NOT NULL
+);
+
+CREATE TABLE ordini (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utente INTEGER NOT NULL, 
+    data_ordine DATETIME DEFAULT CURRENT_TIMESTAMP,
+    totale REAL NOT NULL,
+    FOREIGN KEY(id_utente) REFERENCES utente(id)
+);
+
+CREATE TABLE ordine_prodotti (
+    id_ordine INTEGER NOT NULL,
+    id_prodotto INTEGER NOT NULL,
+    quantita INTEGER NOT NULL,
+    taglia TEXT NOT NULL, 
+    id_taglia_prodotto INTEGER REFERENCES taglie_prodotti(id),
+    FOREIGN KEY(id_ordine) REFERENCES ordini(id),
+    FOREIGN KEY(id_prodotto) REFERENCES prodotti(id)
+);
+
+CREATE TABLE carrello (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utente INTEGER NOT NULL,
+    id_prodotto INTEGER NOT NULL,
+    quantita INTEGER NOT NULL DEFAULT 1,
+    taglia TEXT NOT NULL, 
+    id_taglia_prodotto INTEGER REFERENCES taglie_prodotti(id),
+    FOREIGN KEY(id_utente) REFERENCES utente(id),
+    FOREIGN KEY(id_prodotto) REFERENCES prodotti(id)
+);
+
+CREATE TABLE taglie_prodotti (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_prodotto INTEGER NOT NULL,
+    taglia TEXT NOT NULL,
+    quantita INTEGER NOT NULL,
+    FOREIGN KEY (id_prodotto) REFERENCES prodotti (id) ON DELETE CASCADE
+);
